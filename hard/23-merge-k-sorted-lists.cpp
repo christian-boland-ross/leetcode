@@ -3,32 +3,34 @@ class Solution
 public:
     ListNode* mergeKLists(vector<ListNode*>& lists)
     {
-        ListNode* head = new ListNode(0);
-        ListNode* tail = head;
-
-        while (true)
+        auto cmp = [](ListNode* a, ListNode* b)
         {
-            int currentVal = INT_MAX;
-            int minIndex = -1;
+            return a->val > b->val;
+        };
 
-            for (int i = 0; i < lists.size(); i++)
-            {
-                if (lists[i] != nullptr && lists[i]->val < currentVal)
-                {
-                    currentVal = lists[i]->val;
-                    minIndex = i;
-                }
-            }
+        priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> pq(cmp);
 
-            if (minIndex == -1)
-                break;
-
-            tail->next = lists[minIndex];
-            tail = tail->next;
-
-            lists[minIndex] = lists[minIndex]->next;
+        for (ListNode* node : lists)
+        {
+            if (node)
+                pq.push(node);
         }
 
-        return head->next;
+        ListNode dummy(0);
+        ListNode* tail = &dummy;
+
+        while (!pq.empty())
+        {
+            ListNode* smallest = pq.top();
+            pq.pop();
+
+            tail->next = smallest;
+            tail = tail->next;
+
+            if (smallest->next)
+                pq.push(smallest->next);
+        }
+
+        return dummy.next;
     }
 };
