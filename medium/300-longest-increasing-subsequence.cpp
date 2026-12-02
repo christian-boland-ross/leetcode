@@ -3,20 +3,18 @@ class Solution
 public:
     int lengthOfLIS(vector<int>& nums)
     {
-        vector<int> dp(nums.size(), 1);
-        int answer = 1;
+        vector<int> tails;
 
-        for(int i = 1; i < nums.size(); i++)
+        for(int num : nums)
         {
-            for(int j = 0; j < i; j++)
-            {
-                if(nums[j] < nums[i])
-                    dp[i] = max(dp[i], dp[j] + 1);
-            }
+            auto it = lower_bound(tails.begin(), tails.end(), num);
 
-            answer = max(answer, dp[i]);
+            if(it == tails.end())
+                tails.push_back(num);
+            else
+                *it = num;
         }
 
-        return answer;
+        return tails.size();
     }
 };
