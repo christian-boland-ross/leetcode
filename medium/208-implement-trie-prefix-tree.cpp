@@ -1,92 +1,75 @@
 class TrieNode
 {
-private:
-    bool end;
-    char value;
-    vector<TrieNode*> children;
-
 public:
-    TrieNode(char value_)
+    TrieNode* children[26];
+    bool isEnd;
+
+    TrieNode()
     {
-        value = value_;
-        end = false;
+        isEnd = false;
+
+        for (int i = 0; i < 26; i++)
+            children[i] = nullptr;
     }
-
-    void addChild(char value)
-    {
-        children.push_back(new TrieNode(value));
-    }
-
-    TrieNode* getChild(char value)
-    {
-        for(TrieNode* child : children)
-        {
-            if(child->value == value)
-                return child;
-        }
-
-        return nullptr;
-    }
-
-    bool isEnd() { return end; }
-
-    void setEnd() { end = true; }
 };
 
 class Trie
 {
 private:
     TrieNode* root;
+
 public:
     Trie()
     {
-        root = new TrieNode('\0');
+        root = new TrieNode();
     }
-    
+
     void insert(string word)
     {
         TrieNode* current = root;
-        for(char c : word)
-        {
-            TrieNode* child = current->getChild(c);
-            if (!child)
-            {
-                current->addChild(c);
-                child = current->getChild(c);
-            }
 
-            current = child;
+        for (char c : word)
+        {
+            int index = c - 'a';
+
+            if (!current->children[index])
+                current->children[index] = new TrieNode();
+
+            current = current->children[index];
         }
 
-        current->setEnd();
+        current->isEnd = true;
     }
-    
+
     bool search(string word)
     {
         TrieNode* current = root;
 
         for (char c : word)
         {
-            TrieNode* child = current->getChild(c);
-            if (!child)
+            int index = c - 'a';
+
+            if (!current->children[index])
                 return false;
 
-            current = child;
+            current = current->children[index];
         }
 
-        return current->isEnd();
+        return current->isEnd;
     }
-    
+
     bool startsWith(string prefix)
     {
         TrieNode* current = root;
-        for(char c : prefix)
+
+        for (char c : prefix)
         {
-            TrieNode* child = current->getChild(c);
-            if (!child)
+            int index = c - 'a';
+
+            if (!current->children[index])
                 return false;
 
-            current = child;
+            current = current->children[index];
         }
 
         return true;
