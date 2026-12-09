@@ -1,39 +1,39 @@
 class MedianFinder
 {
 public:
-    vector<int> stream;
+    priority_queue<int> lower; //max heap
+    priority_queue<int, vector<int>, greater<int>> upper; //min heap
 
     MedianFinder()
     {
-        
     }
-    
+
     void addNum(int num)
     {
-        int start = 0;
-        int end = stream.size();
+        if(lower.empty() || num <= lower.top())
+            lower.push(num);
+        else
+            upper.push(num);
 
-        //binary search to find insertion position
-        while(start < end)
+        //balance heaps
+        if(lower.size() > upper.size() + 1)
         {
-            int midpoint = start + (end - start) / 2;
-
-            if(stream[midpoint] < num)
-                start = midpoint + 1;
-            else
-                end = midpoint;
+            upper.push(lower.top());
+            lower.pop();
         }
-
-        stream.insert(stream.begin() + start, num);
+        else if(upper.size() > lower.size())
+        {
+            lower.push(upper.top());
+            upper.pop();
+        }
     }
-    
+
     double findMedian()
     {
-        int size = stream.size();
-        if(size % 2 == 0)
-            return (stream[size/2] + stream[size/2 - 1]) / 2.0;
-        else
-            return stream[size/2];
+        if(lower.size() > upper.size())
+            return lower.top();
+
+        return (lower.top() + (double)upper.top()) / 2.0;
     }
 };
 
