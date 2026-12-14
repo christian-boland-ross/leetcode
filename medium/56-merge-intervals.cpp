@@ -3,29 +3,22 @@ class Solution
 public:
     vector<vector<int>> merge(vector<vector<int>>& intervals)
     {
+        sort(intervals.begin(), intervals.end());
+
         vector<vector<int>> results;
+        results.push_back(intervals[0]);
+        intervals.erase(intervals.begin());
 
-        for (vector<int> interval : intervals)
+        for(vector<int>& interval : intervals)
         {
-            bool overlap = false;
-
-            for (auto it = results.begin(); it != results.end();)
+            if(interval[0] > results.back()[1])
             {
-                if (interval[0] <= (*it)[1] && interval[1] >= (*it)[0])
-                {
-                    interval[0] = min(interval[0], (*it)[0]);
-                    interval[1] = max(interval[1], (*it)[1]);
-
-                    overlap = true;
-                    it = results.erase(it);
-                }
-                else
-                {
-                    ++it;
-                }
+                results.push_back(interval);
             }
-
-            results.push_back(interval);
+            else
+            {
+                results.back()[1] = max(results.back()[1], interval[1]);
+            }
         }
 
         return results;
