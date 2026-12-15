@@ -13,30 +13,27 @@ class Solution
 public:
     ListNode* removeNthFromEnd(ListNode* head, int n)
     {
-        if(!head)
-            return head;
+        ListNode* dummy = new ListNode(0);
+        dummy->next = head;
 
-        int size = 0;
-        ListNode* current = head;
+        ListNode* endFinder = dummy;
+        ListNode* target = dummy;
 
-        while(current != nullptr)
+        for (int i = 0; i < n; i++)
         {
-            size++;
-            current = current->next;
+            endFinder = endFinder->next;
         }
 
-        if(n == size)
-            return head->next;
-
-        current = head;
-        ListNode* previous = nullptr;
-        for(int i = 0; i < size - n; i++)
+        while (endFinder->next != nullptr)
         {
-            previous = current;
-            current = current->next;
+            endFinder = endFinder->next;
+            target = target->next;
         }
 
-        previous->next = current->next;
-        return head;
+        ListNode* temp = target->next;
+        target->next = temp->next;
+        delete temp;
+
+        return dummy->next;
     }
 };
