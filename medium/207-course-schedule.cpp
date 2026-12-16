@@ -1,24 +1,23 @@
 class Solution
 {
 public:
-    vector<int> traversed;
-
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites)
     {
         vector<vector<int>> adj(numCourses);
 
-        for(int i = 0; i < prerequisites.size(); i++)
+        for(auto& p : prerequisites)
         {
-            adj[prerequisites[i][1]].push_back(prerequisites[i][0]);
+            adj[p[1]].push_back(p[0]);
         }
 
-        for(int i = 0; i < numCourses; i++)
-        {
-            vector<int> visited;
+        // 0 = unvisited, 1 = visiting, 2 = visited
+        vector<int> state(numCourses, 0);
 
-            if(find(traversed.begin(), traversed.end(), i) == traversed.end())
+        for (int i = 0; i < numCourses; i++)
+        {
+            if(state[i] == 0)
             {
-                if(containsLoop(i, adj, visited))
+                if (hasCycle(i, adj, state))
                     return false;
             }
         }
@@ -26,25 +25,23 @@ public:
         return true;
     }
 
-    bool containsLoop(int startNode, vector<vector<int>>& adj, vector<int>& visited)
+    bool hasCycle(int node, vector<vector<int>>& adj, vector<int>& state)
     {
-        if(find(visited.begin(), visited.end(), startNode) != visited.end())
+        if(state[node] == 1)
             return true;
 
-        if(find(traversed.begin(), traversed.end(), startNode) != traversed.end())
+        if(state[node] == 2)
             return false;
 
-        visited.push_back(startNode);
+        state[node] = 1;
 
-        for(int neighbour : adj[startNode])
+        for(int neighbour : adj[node])
         {
-            if (containsLoop(neighbour, adj, visited))
+            if (hasCycle(neighbour, adj, state))
                 return true;
         }
 
-        visited.pop_back();
-
-        traversed.push_back(startNode);
+        state[node] = 2;
 
         return false;
     }
